@@ -1,0 +1,1905 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resultado semanal da equipe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --fundo:#10222C;
+  --fundo-2:#0B1922;
+  --card:#1A303C;
+  --linha:#2C4552;
+  --texto:#F3F6F5;
+  --suave:#9DB3BE;
+  --destaque:#F0A500;
+  --f1:#1E6FD9; --f2:#F07316; --f3:#22A14A; --f4:#8A5A2B; --f5:#6B7C86; --f6:#D9DCDE;
+  --f7:#D8322C; --f8:#4A4A4A; --f9:#F2C230; --f10:#8A4FBF; --f11:#E86AA6; --f12:#35BFC4;
+  --display:"Barlow Condensed","Arial Narrow",Arial,system-ui,sans-serif;
+  --corpo:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  background:var(--fundo-2);color:var(--texto);font-family:var(--corpo);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--destaque);outline-offset:2px}
+
+/* ---------------- tela de entrada ---------------- */
+.entrada{min-height:100%;display:grid;place-items:center;padding:32px}
+.entrada-caixa{width:min(760px,100%)}
+.marca{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.fita{display:flex;height:34px;width:14px;flex-direction:column;border-radius:3px;overflow:hidden}
+.fita i{flex:1}
+.marca h1{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:.02em;margin:0;text-transform:uppercase}
+.marca p{margin:2px 0 0;color:var(--suave);font-size:14px}
+.solta{
+  border:2px dashed var(--linha);border-radius:14px;padding:44px 28px;text-align:center;
+  background:linear-gradient(180deg,rgba(26,48,60,.55),rgba(26,48,60,.2));transition:border-color .15s,background .15s;
+}
+.solta.ativa{border-color:var(--destaque);background:rgba(240,165,0,.07)}
+.solta h2{font-family:var(--display);font-size:26px;margin:0 0 8px;font-weight:600}
+.solta p{margin:0 0 22px;color:var(--suave);font-size:15px}
+.botao{
+  background:var(--destaque);color:#20160A;border:0;border-radius:8px;padding:12px 22px;
+  font-weight:700;font-size:15px;letter-spacing:.01em;
+}
+.botao:hover{filter:brightness(1.08)}
+.botao.fantasma{background:transparent;color:var(--texto);border:1px solid var(--linha)}
+.botao.fantasma:hover{border-color:var(--suave);filter:none}
+.botao.fantasma.ligado{border-color:var(--destaque);color:var(--destaque)}
+.botao[disabled]{opacity:.5;cursor:not-allowed}
+.ajuda{margin-top:26px;color:var(--suave);font-size:13px;line-height:1.7}
+.ajuda code{font-family:var(--mono);color:var(--texto);background:var(--card);padding:2px 6px;border-radius:4px;font-size:12px}
+.erro{margin-top:18px;border-left:3px solid var(--f7);background:rgba(216,50,44,.12);padding:12px 14px;border-radius:0 8px 8px 0;font-size:14px}
+
+/* ---------------- área de apresentação ---------------- */
+.app{display:none;min-height:100%;grid-template-rows:auto 1fr}
+.app.on{display:grid}
+.barra{
+  display:flex;gap:12px;align-items:center;flex-wrap:wrap;
+  padding:12px 18px;background:var(--fundo);border-bottom:1px solid var(--linha);
+}
+.barra .rotulo{font-family:var(--display);text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--suave)}
+select{
+  background:var(--card);color:var(--texto);border:1px solid var(--linha);border-radius:8px;
+  padding:9px 12px;font:inherit;font-size:14px;min-width:230px
+}
+.espaco{flex:1}
+.contagem{font-family:var(--mono);font-size:13px;color:var(--suave)}
+.caixa{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--suave);white-space:nowrap;cursor:pointer}
+.caixa input{accent-color:var(--destaque);width:16px;height:16px;cursor:pointer}
+
+.palco-area{display:grid;grid-template-columns:auto 1fr;gap:0;min-height:0;background:var(--fundo-2)}
+.trilha{
+  display:flex;flex-direction:column;gap:3px;padding:16px 10px;background:var(--fundo);
+  border-right:1px solid var(--linha);overflow:auto
+}
+.trilha button{
+  width:9px;flex:1;min-height:14px;border:0;border-radius:2px;padding:0;opacity:.3;transition:opacity .15s,width .15s
+}
+.trilha button:hover{opacity:.7}
+.trilha button[aria-current="true"]{opacity:1;width:16px}
+.palco-wrap{display:grid;place-items:center;padding:22px;min-height:0;position:relative}
+.palco{
+  width:1280px;height:720px;transform-origin:center center;position:relative;
+  background:var(--fundo);border-radius:10px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)
+}
+.nav{
+  position:absolute;bottom:18px;right:22px;display:flex;gap:8px;z-index:5
+}
+.nav button{
+  background:rgba(26,48,60,.9);border:1px solid var(--linha);border-radius:8px;
+  width:40px;height:36px;font-size:16px;line-height:1
+}
+.nav button:hover{border-color:var(--suave)}
+
+/* ---------------- slide ---------------- */
+.slide{position:absolute;inset:0;padding:52px 64px 44px 82px;display:flex;flex-direction:column}
+.slide .fibra{position:absolute;left:0;top:0;bottom:0;width:14px;display:flex;flex-direction:column}
+.slide .fibra i{flex:1;opacity:.34}
+.slide .fibra i.atual{opacity:1;width:14px}
+.olho{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;
+  font-size:16px;font-weight:600;color:var(--destaque);margin-bottom:6px
+}
+.slide h2{font-family:var(--display);font-size:46px;font-weight:700;margin:0 0 16px;letter-spacing:.005em}
+.slide .regua{height:1px;background:var(--linha);margin-bottom:22px}
+.corpo{flex:1;display:flex;flex-direction:column;gap:16px;min-height:0}
+.pagina{position:absolute;right:26px;bottom:20px;font-family:var(--mono);font-size:13px;color:var(--suave)}
+
+.slide.capa{justify-content:center;padding-left:96px}
+.slide.capa .olho{font-size:19px}
+.slide.capa h2{font-size:76px;line-height:1.02;max-width:14ch}
+.slide.capa .sub{color:var(--suave);font-size:20px;margin-top:14px}
+
+.cartoes{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.cartao{background:var(--card);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden}
+.cartao .fio{position:absolute;left:0;right:0;top:0;height:4px}
+.cartao .valor{font-family:var(--display);font-size:42px;font-weight:700;line-height:1.05}
+.cartao .nome{font-size:14px;font-weight:600;margin-top:4px}
+.cartao .dica{font-size:12px;color:var(--suave);margin-top:2px}
+
+.barras{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.barra-linha{display:grid;grid-template-columns:230px 1fr 190px;gap:14px;align-items:center}
+.barra-linha .quem{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trilho{background:rgba(255,255,255,.06);border-radius:4px;height:20px;overflow:hidden}
+.trilho span{display:block;height:100%;border-radius:4px}
+.barra-linha .val{font-family:var(--mono);font-size:15px;font-weight:600}
+.barra-linha .val small{color:var(--suave);font-weight:500;font-family:var(--corpo);margin-left:8px;font-size:13px}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+thead th{
+  font-family:var(--display);text-transform:uppercase;letter-spacing:.07em;font-size:14px;
+  color:var(--suave);font-weight:600;text-align:left;padding:8px 12px;border-bottom:1px solid var(--linha)
+}
+tbody td{padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.05)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
+tbody tr.total{background:var(--card);font-weight:700}
+.num{text-align:right;font-family:var(--mono)}
+thead th.num{text-align:right}
+
+.podio{display:flex;flex-direction:column;gap:7px}
+.pos{display:grid;grid-template-columns:12px 44px 1fr auto 110px;gap:14px;align-items:center;
+  background:rgba(255,255,255,.03);border-radius:8px;padding:9px 14px 9px 0}
+.pos.top{background:var(--card)}
+.pos .fio{width:4px;height:100%;border-radius:2px;justify-self:start;margin-left:0}
+.pos .n{font-family:var(--display);font-size:26px;font-weight:700;color:var(--destaque);text-align:center}
+.pos .quem{font-size:19px;font-weight:600}
+.pos .det{font-size:13px;color:var(--suave)}
+.pos .v{font-family:var(--display);font-size:26px;font-weight:700;text-align:right}
+
+.lista{display:flex;flex-direction:column;gap:14px}
+.lista li{display:flex;gap:14px;align-items:flex-start;font-size:20px;line-height:1.4}
+.lista ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.lista .fio{width:5px;border-radius:3px;flex:0 0 5px;align-self:stretch;min-height:26px}
+.nota{color:var(--suave);font-size:13.5px;line-height:1.55;margin-top:auto}
+
+.comparativo{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0}
+.comp-corpo{display:flex;flex-direction:column;gap:14px;flex:1;min-height:0;justify-content:space-evenly}
+.comp-linha{display:grid;grid-template-columns:230px 1fr;gap:16px;align-items:center}
+.comp-linha .quem{display:flex;flex-direction:column;gap:2px;min-width:0}
+.comp-linha .quem span{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp-linha .quem em{font-style:normal;font-family:var(--mono);font-size:13px;font-weight:600}
+.quem em.sobe{color:#3FBF6A}
+.quem em.desce{color:#FF6B63}
+.quem em.igual{color:var(--suave)}
+.pares{display:flex;flex-direction:column;gap:4px}
+.par{display:grid;grid-template-columns:1fr 168px;gap:12px;align-items:center}
+.par .trilho{background:rgba(255,255,255,.06);border-radius:3px;height:17px;overflow:hidden}
+.par .trilho span{display:block;height:100%;border-radius:3px}
+.par .val{font-family:var(--mono);font-size:13px;color:var(--suave)}
+.par .val.forte{color:var(--texto);font-weight:600}
+
+.grafico{display:flex;flex-direction:column;gap:12px;flex:1;min-height:0}
+.legenda{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:13px;color:var(--suave)}
+.legenda span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legenda i{width:11px;height:11px;border-radius:2px;flex:0 0 11px}
+.grupos{display:flex;flex:1;gap:26px;min-height:0}
+.grupo{flex:1;display:flex;flex-direction:column;min-width:0}
+.colunas{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:5px;
+  border-bottom:2px solid var(--linha);min-height:0}
+.col{position:relative;flex:1;max-width:44px;height:100%;display:flex;align-items:flex-end}
+.col i{display:block;width:100%;border-radius:3px 3px 0 0}
+.col .v{position:absolute;left:50%;transform:translateX(-50%);font-family:var(--mono);
+  font-size:11px;font-weight:600;white-space:nowrap}
+.rot{text-align:center;font-size:13.5px;color:var(--suave);padding-top:8px}
+.rot.atual{color:var(--destaque);font-weight:700}
+
+/* ---------------- tela cheia ---------------- */
+body.cheia .barra,body.cheia .trilha{display:none}
+body.cheia .palco-wrap{padding:0}
+body.cheia .palco{border-radius:0;box-shadow:none}
+body.cheia .nav{opacity:0;transition:opacity .2s}
+body.cheia .palco-wrap:hover .nav{opacity:1}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:760px){
+  .barra{gap:8px;padding:10px 12px}
+  select{min-width:0;flex:1}
+  .palco-wrap{padding:10px}
+  .trilha{display:none}
+  .palco-area{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<main class="entrada" id="entrada">
+  <div class="entrada-caixa">
+    <div class="marca">
+      <div class="fita" id="fita"></div>
+      <div>
+        <h1>Resultado semanal</h1>
+        <p>Importe a planilha de acompanhamento e escolha a semana da apresentação.</p>
+      </div>
+    </div>
+
+    <div class="solta" id="solta">
+      <h2>Solte a planilha aqui</h2>
+      <p>Arquivo <strong>.xlsx</strong> — a aba de lançamentos é lida automaticamente.</p>
+      <button class="botao" id="btn-escolher">Escolher arquivo</button>
+      <input type="file" id="arquivo" accept=".xlsx" hidden>
+    </div>
+
+    <div id="erro" hidden></div>
+
+    <div class="ajuda">
+      A leitura usa a aba <code>Lançamentos</code> e as colunas <code>Data</code>, <code>Equipe</code>,
+      <code>Instalações</code>, <code>Transferências</code>, <code>Suportes</code>,
+      <code>Retiradas - Total</code>, <code>Retirada Parcial</code>, <code>Extravio Total</code>,
+      <code>Elegível p/ compensar</code>, <code>Meta do dia</code>, <code>Produção equivalente</code>,
+      <code>Bateu meta 100%</code>, <code>Bateu 150%</code>, <code>Horas Trabalhadas</code> e
+      <code>Dificuldades</code>. Nada é enviado para fora do navegador.
+    </div>
+  </div>
+</main>
+
+<div class="app" id="app">
+  <div class="barra">
+    <span class="rotulo">Semana</span>
+    <select id="semana"></select>
+    <label class="caixa"><input type="checkbox" id="domingos"> Incluir domingos</label>
+    <span class="contagem" id="contagem"></span>
+    <span class="espaco"></span>
+    <button class="botao fantasma" id="btn-trocar">Trocar planilha</button>
+    <button class="botao fantasma" id="btn-periodo" data-modo="duas">Comparar mês inteiro</button>
+    <button class="botao fantasma" id="btn-cheia">Apresentar</button>
+    <button class="botao" id="btn-pptx">Salvar em PowerPoint</button>
+  </div>
+  <div class="palco-area">
+    <div class="trilha" id="trilha"></div>
+    <div class="palco-wrap" id="palco-wrap">
+      <div class="palco" id="palco"></div>
+      <div class="nav">
+        <button id="btn-ant" title="Slide anterior (←)">‹</button>
+        <button id="btn-prox" title="Próximo slide (→)">›</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+
+/* =========================================================================
+   NÚCLEO — leitura de .xlsx, apuração dos indicadores e geração de .pptx
+   Sem dependências externas. Funciona em navegador moderno e em Node 18+.
+   ========================================================================= */
+
+/* ----------------------------- ZIP: leitura ----------------------------- */
+
+async function unzip(arrayBuffer) {
+  const dv = new DataView(arrayBuffer);
+  const bytes = new Uint8Array(arrayBuffer);
+  // localiza o End of Central Directory
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0 && i > bytes.length - 66000; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Arquivo não parece ser um .xlsx válido.');
+  const count = dv.getUint16(eocd + 10, true);
+  let off = dv.getUint32(eocd + 16, true);
+
+  const out = new Map();
+  for (let n = 0; n < count; n++) {
+    if (dv.getUint32(off, true) !== 0x02014b50) break;
+    const method = dv.getUint16(off + 10, true);
+    const csize = dv.getUint32(off + 20, true);
+    const nameLen = dv.getUint16(off + 28, true);
+    const extraLen = dv.getUint16(off + 30, true);
+    const commentLen = dv.getUint16(off + 32, true);
+    const localOff = dv.getUint32(off + 42, true);
+    const name = new TextDecoder().decode(bytes.subarray(off + 46, off + 46 + nameLen));
+
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = bytes.subarray(dataStart, dataStart + csize);
+
+    let content;
+    if (method === 0) {
+      content = raw;
+    } else if (method === 8) {
+      content = await inflateRaw(raw);
+    } else {
+      throw new Error('Compressão não suportada no arquivo (' + method + ').');
+    }
+    out.set(name, content);
+    off += 46 + nameLen + extraLen + commentLen;
+  }
+  return out;
+}
+
+async function inflateRaw(u8) {
+  const ds = new DecompressionStream('deflate-raw');
+  const stream = new Blob([u8]).stream().pipeThrough(ds);
+  const buf = await new Response(stream).arrayBuffer();
+  return new Uint8Array(buf);
+}
+
+const td = new TextDecoder();
+const txt = (u8) => (u8 ? td.decode(u8) : '');
+
+/* ------------------------------ XLSX: leitura --------------------------- */
+
+function unescapeXml(s) {
+  return s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, (m, g) => {
+    if (g === 'lt') return '<';
+    if (g === 'gt') return '>';
+    if (g === 'amp') return '&';
+    if (g === 'quot') return '"';
+    if (g === 'apos') return "'";
+    if (g[0] === '#') return String.fromCodePoint(g[1] === 'x' ? parseInt(g.slice(2), 16) : parseInt(g.slice(1), 10));
+    return m;
+  });
+}
+
+function colToIndex(ref) {
+  let n = 0;
+  for (let i = 0; i < ref.length; i++) {
+    const c = ref.charCodeAt(i);
+    if (c < 65 || c > 90) break;
+    n = n * 26 + (c - 64);
+  }
+  return n - 1;
+}
+
+function parseSharedStrings(xml) {
+  const out = [];
+  if (!xml) return out;
+  const siRe = /<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g;
+  let m;
+  while ((m = siRe.exec(xml))) {
+    const inner = m[1] || '';
+    let s = '';
+    const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+    let t;
+    while ((t = tRe.exec(inner))) s += unescapeXml(t[1]);
+    out.push(s);
+  }
+  return out;
+}
+
+const BUILTIN_DATE_FMT = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 45, 46, 47]);
+
+function parseStyles(xml) {
+  const dateXf = [];
+  if (!xml) return dateXf;
+  const custom = new Map();
+  const nfRe = /<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"[^>]*\/>/g;
+  let m;
+  while ((m = nfRe.exec(xml))) custom.set(Number(m[1]), unescapeXml(m[2]));
+
+  const block = xml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/);
+  if (!block) return dateXf;
+  const xfRe = /<xf\b[^>]*numFmtId="(\d+)"[^>]*\/?>/g;
+  while ((m = xfRe.exec(block[1]))) {
+    const id = Number(m[1]);
+    let isDate = BUILTIN_DATE_FMT.has(id);
+    if (!isDate && custom.has(id)) {
+      const code = custom.get(id).replace(/\[[^\]]*\]/g, '').replace(/"[^"]*"/g, '');
+      isDate = /[ymdhs]/i.test(code);
+    }
+    dateXf.push(isDate);
+  }
+  return dateXf;
+}
+
+function serialToDate(n) {
+  // serial do Excel (base 1900, com o bug do ano bissexto de 1900)
+  const ms = Math.round((n - 25569) * 86400000);
+  const d = new Date(ms);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+
+function parseSheet(xml, shared, dateXf) {
+  const rows = [];
+  const rowRe = /<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g;
+  let rm;
+  while ((rm = rowRe.exec(xml))) {
+    const attrs = rm[1] || '';
+    const body = rm[2] || '';
+    const rNum = Number((attrs.match(/\br="(\d+)"/) || [])[1] || rows.length + 1);
+    const row = [];
+    const cRe = /<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+    let cm;
+    while ((cm = cRe.exec(body))) {
+      const a = cm[1] || '';
+      const inner = cm[2] || '';
+      const ref = (a.match(/\br="([A-Z]+\d+)"/) || [])[1];
+      const type = (a.match(/\bt="([^"]+)"/) || [])[1] || 'n';
+      const style = Number((a.match(/\bs="(\d+)"/) || [])[1] || -1);
+      const idx = ref ? colToIndex(ref) : row.length;
+
+      let value = null;
+      if (type === 'inlineStr') {
+        let s = '';
+        const tRe = /<t\b[^>]*>([\s\S]*?)<\/t>/g;
+        let t;
+        while ((t = tRe.exec(inner))) s += unescapeXml(t[1]);
+        value = s;
+      } else {
+        const v = (inner.match(/<v\b[^>]*>([\s\S]*?)<\/v>/) || [])[1];
+        if (v != null) {
+          if (type === 's') value = shared[Number(v)] ?? '';
+          else if (type === 'str' || type === 'e') value = unescapeXml(v);
+          else if (type === 'b') value = v === '1';
+          else {
+            const num = Number(v);
+            value = (style >= 0 && dateXf[style] && isFinite(num) && num > 0) ? serialToDate(num) : num;
+          }
+        }
+      }
+      row[idx] = value === undefined ? null : value;
+    }
+    rows[rNum - 1] = row;
+  }
+  for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+  return rows;
+}
+
+async function readWorkbook(arrayBuffer) {
+  const files = await unzip(arrayBuffer);
+  const shared = parseSharedStrings(txt(files.get('xl/sharedStrings.xml')));
+  const dateXf = parseStyles(txt(files.get('xl/styles.xml')));
+
+  const wb = txt(files.get('xl/workbook.xml'));
+  const rels = txt(files.get('xl/_rels/workbook.xml.rels'));
+  const relMap = new Map();
+  const relRe = /<Relationship\b[^>]*\/>/g;
+  let m;
+  while ((m = relRe.exec(rels))) {
+    const id = (m[0].match(/Id="([^"]+)"/) || [])[1];
+    const target = (m[0].match(/Target="([^"]+)"/) || [])[1];
+    if (id && target) relMap.set(id, target.replace(/^\/?xl\//, '').replace(/^\//, ''));
+  }
+
+  const sheets = {};
+  const shRe = /<sheet\b[^>]*\/>/g;
+  while ((m = shRe.exec(wb))) {
+    const name = unescapeXml((m[0].match(/name="([^"]*)"/) || [])[1] || '');
+    const rid = (m[0].match(/r:id="([^"]+)"/) || [])[1];
+    const target = relMap.get(rid);
+    if (!target) continue;
+    const file = files.get('xl/' + target) || files.get(target);
+    if (!file) continue;
+    sheets[name] = parseSheet(txt(file), shared, dateXf);
+  }
+  return sheets;
+}
+
+/* ------------------------- Domínio: normalização ------------------------ */
+
+const norm = (s) => String(s ?? '')
+  .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+const COLS = {
+  data: ['data'],
+  tecnico: ['equipe', 'nome da equipe', 'tecnico', 'nome'],
+  instalacoes: ['instalacoes'],
+  transferencias: ['transferencias'],
+  suportes: ['suportes'],
+  retiradaTotal: ['retiradas total', 'retirada total'],
+  retiradaParcial: ['retirada parcial', 'retiradas parcial'],
+  extravio: ['extravio total', 'extravio'],
+  reversoes: ['reversoes'],
+  elegivel: ['elegivel p compensar', 'elegivel para compensar'],
+  frente: ['frente auto', 'frente'],
+  meta: ['meta do dia auto', 'meta do dia'],
+  producao: ['producao equivalente auto', 'producao equivalente'],
+  bateu100: ['bateu meta 100 auto', 'bateu meta 100'],
+  bateu150: ['bateu 150 auto', 'bateu 150'],
+  mes: ['mes auto', 'mes'],
+  razao: ['razao producao meta auto', 'razao producao meta'],
+  horas: ['horas trabalhadas'],
+  dificuldades: ['dificuldades'],
+  obs: ['observacoes'],
+};
+
+function mapHeader(headerRow) {
+  const idx = {};
+  const normed = headerRow.map(norm);
+  for (const [key, names] of Object.entries(COLS)) {
+    for (const n of names) {
+      const i = normed.indexOf(n);
+      if (i >= 0) { idx[key] = i; break; }
+    }
+  }
+  return idx;
+}
+
+const num = (v) => {
+  if (v == null || v === '') return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const n = Number(String(v).replace(',', '.'));
+  return isFinite(n) ? n : 0;
+};
+const isYes = (v) => norm(v) === 'sim';
+const toDate = (v) => {
+  if (v instanceof Date) return new Date(v.getFullYear(), v.getMonth(), v.getDate());
+  if (typeof v === 'number') return serialToDate(v);
+  if (typeof v === 'string' && v.trim()) {
+    const br = v.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+    if (br) return new Date(Number(br[3].length === 2 ? '20' + br[3] : br[3]), Number(br[2]) - 1, Number(br[1]));
+    const iso = v.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+  }
+  return null;
+};
+function hoursToDecimal(v) {
+  if (v == null || v === '') return null;
+  if (v instanceof Date) return v.getHours() + v.getMinutes() / 60;
+  if (typeof v === 'number') return v > 1 ? v : v * 24; // fração do dia
+  const m = String(v).match(/^(\d{1,3})[:h](\d{1,2})/);
+  if (m) return Number(m[1]) + Number(m[2]) / 60;
+  const n = Number(String(v).replace(',', '.'));
+  return isFinite(n) ? n : null;
+}
+const fmtHours = (dec) => {
+  if (dec == null) return '—';
+  const h = Math.floor(dec);
+  const mnt = Math.round((dec - h) * 60);
+  return String(h).padStart(2, '0') + ':' + String(mnt === 60 ? 0 : mnt).padStart(2, '0');
+};
+
+function buildRecords(sheets) {
+  const sheetName = Object.keys(sheets).find((n) => norm(n).startsWith('lancamento'))
+    || Object.keys(sheets)[0];
+  const rows = sheets[sheetName] || [];
+  const headerRow = rows.find((r) => r && r.some((c) => norm(c) === 'data')) || rows[0] || [];
+  const idx = mapHeader(headerRow);
+  if (idx.data == null || idx.tecnico == null) {
+    throw new Error('Não encontrei as colunas "Data" e "Equipe" na aba de lançamentos.');
+  }
+  const start = rows.indexOf(headerRow) + 1;
+  const recs = [];
+  for (let i = start; i < rows.length; i++) {
+    const r = rows[i] || [];
+    const d = toDate(r[idx.data]);
+    const tec = String(r[idx.tecnico] ?? '').trim();
+    if (!d || !tec) continue;
+    const inst = num(r[idx.instalacoes]);
+    const transf = num(r[idx.transferencias]);
+    const sup = num(r[idx.suportes]);
+    const retC = num(r[idx.retiradaTotal]);
+    const retP = num(r[idx.retiradaParcial]);
+    const ext = num(r[idx.extravio]);
+    recs.push({
+      data: d,
+      tecnico: tec,
+      ativacoes: inst + transf,
+      instalacoes: inst,
+      transferencias: transf,
+      suportes: sup,
+      retConcluidas: retC,
+      retParciais: retP,
+      extravios: ext,
+      retiradas: retC + retP + ext,
+      reversoes: num(r[idx.reversoes]),
+      frente: String(r[idx.frente] ?? '').trim() || '—',
+      meta: num(r[idx.meta]),
+      producao: num(r[idx.producao]),
+      bateu100: isYes(r[idx.bateu100]),
+      bateu150: isYes(r[idx.bateu150]),
+      elegivel: String(r[idx.elegivel] ?? '').trim() !== '',
+      horas: hoursToDecimal(r[idx.horas]),
+      dificuldades: String(r[idx.dificuldades] ?? '').trim(),
+    });
+  }
+  recs.sort((a, b) => a.data - b.data);
+  return recs;
+}
+
+/* ------------------------------ Datas / semanas ------------------------- */
+
+const DIA_MS = 86400000;
+const ymd = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fmtBR = (d) => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+const fmtBRfull = (d) => fmtBR(d) + '/' + d.getFullYear();
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+
+function startOfWeek(d) { // segunda-feira
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const dow = (x.getDay() + 6) % 7;
+  x.setDate(x.getDate() - dow);
+  return x;
+}
+function listWeeks(recs) {
+  const set = new Map();
+  for (const r of recs) {
+    const s = startOfWeek(r.data);
+    const key = ymd(s);
+    if (!set.has(key)) set.set(key, { inicio: s, fim: new Date(s.getTime() + 6 * DIA_MS), key });
+  }
+  return [...set.values()].sort((a, b) => a.inicio - b.inicio);
+}
+
+/* ------------------------------- Apuração ------------------------------- */
+
+function somaBloco(recs) {
+  const t = {
+    dias: recs.length, ativacoes: 0, instalacoes: 0, transferencias: 0, suportes: 0,
+    retiradas: 0, retConcluidas: 0, retParciais: 0, extravios: 0,
+    meta: 0, producao: 0, diasMeta: 0, dias150: 0, diasElegiveis: 0, horasSoma: 0, horasN: 0,
+  };
+  for (const r of recs) {
+    t.ativacoes += r.ativacoes; t.instalacoes += r.instalacoes; t.transferencias += r.transferencias;
+    t.suportes += r.suportes; t.retiradas += r.retiradas; t.retConcluidas += r.retConcluidas;
+    t.retParciais += r.retParciais; t.extravios += r.extravios;
+    t.meta += r.meta; t.producao += r.producao;
+    if (r.bateu100) t.diasMeta++;
+    if (r.bateu150) t.dias150++;
+    if (r.elegivel) t.diasElegiveis++;
+    if (r.horas != null) { t.horasSoma += r.horas; t.horasN++; }
+  }
+  t.servicos = t.ativacoes + t.suportes + t.retiradas;
+  t.atingimento = t.meta > 0 ? t.producao / t.meta : 0;
+  t.mediaHoras = t.horasN ? t.horasSoma / t.horasN : null;
+  t.aproveitamento = t.dias ? t.diasMeta / t.dias : 0;
+  return t;
+}
+
+const MIN_DIAS_META = 15;   // mínimo mensal exigido
+const MIN_DIAS_150 = 15;    // mínimo bimestral (faixa 70%)
+const ALVO_DIAS_150 = 20;   // faixa 100%
+
+function apurar(recs, semana, semDomingos, periodo) {
+  const ini = semana.inicio, fim = semana.fim;
+  const naSemana = recs.filter((r) => r.data >= ini && r.data <= fim);
+  const refMes = new Date(fim.getFullYear(), fim.getMonth(), 1);
+  const noMes = recs.filter((r) => r.data.getFullYear() === refMes.getFullYear() && r.data.getMonth() === refMes.getMonth());
+
+  const nomes = [...new Set(naSemana.map((r) => r.tecnico))].sort();
+  const nomesMes = [...new Set(noMes.map((r) => r.tecnico))].sort();
+
+  const ultimoDiaMes = new Date(refMes.getFullYear(), refMes.getMonth() + 1, 0);
+  const corte = fim < ultimoDiaMes ? fim : ultimoDiaMes;
+  const diasDecorridos = Math.round((corte - refMes) / DIA_MS) + 1;
+  const diasRestantes = Math.round((ultimoDiaMes - corte) / DIA_MS);
+
+  const porTecnico = nomes.map((nome) => {
+    const semanaRecs = naSemana.filter((r) => r.tecnico === nome);
+    const mesRecs = noMes.filter((r) => r.tecnico === nome);
+    const s = somaBloco(semanaRecs);
+    const m = somaBloco(mesRecs);
+    const ritmo = diasDecorridos > 0 ? m.dias / diasDecorridos : 0;
+    const previstos = Math.round(ritmo * diasRestantes);
+    const faltaMeta = Math.max(0, MIN_DIAS_META - m.diasMeta);
+    return {
+      nome,
+      frente: semanaRecs[0]?.frente || mesRecs[0]?.frente || '—',
+      semana: s,
+      mes: m,
+      diasPrevistos: previstos,
+      faltaMeta,
+      viavel: faltaMeta === 0 ? 'ok' : (faltaMeta <= previstos ? 'possivel' : 'apertado'),
+      falta150: Math.max(0, MIN_DIAS_150 - m.dias150),
+    };
+  });
+
+  const rankingGeral = [...porTecnico].sort((a, b) =>
+    b.semana.aproveitamento - a.semana.aproveitamento
+    || b.semana.diasMeta - a.semana.diasMeta
+    || b.semana.servicos - a.semana.servicos
+    || a.nome.localeCompare(b.nome));
+
+  const rank = (campo) => [...porTecnico]
+    .sort((a, b) => b.semana[campo] - a.semana[campo]
+      || b.semana.aproveitamento - a.semana.aproveitamento
+      || a.nome.localeCompare(b.nome));
+
+  // dificuldades da semana
+  const difMap = new Map();
+  for (const r of naSemana) {
+    if (!r.dificuldades) continue;
+    for (const parte of r.dificuldades.split(/[,;\/]+/)) {
+      const p = parte.trim();
+      if (!p) continue;
+      const chave = p.toUpperCase();
+      const atual = difMap.get(chave) || { nome: chave, ocorrencias: 0, tecnicos: new Set() };
+      atual.ocorrencias++; atual.tecnicos.add(r.tecnico);
+      difMap.set(chave, atual);
+    }
+  }
+  const dificuldades = [...difMap.values()].sort((a, b) => b.ocorrencias - a.ocorrencias);
+  const diasComDificuldade = naSemana.filter((r) => r.dificuldades).length;
+
+  // evolução por semana (equipe inteira)
+  const evolucao = listWeeks(recs).map((w) => {
+    const bloco = recs.filter((r) => r.data >= w.inicio && r.data <= w.fim);
+    const t = somaBloco(bloco);
+    return {
+      key: w.key, rotulo: fmtBR(w.inicio) + '–' + fmtBR(w.fim),
+      aproveitamento: t.aproveitamento, diasMeta: t.diasMeta, dias: t.dias, servicos: t.servicos,
+      ativacoes: t.ativacoes, suportes: t.suportes, retiradas: t.retiradas,
+      atual: w.key === semana.key,
+    };
+  });
+
+  // objetivo bimestral: apenas contagem de dias com 150%
+  const bimestral = nomesMes.map((nome) => {
+    const mesRecs = noMes.filter((r) => r.tecnico === nome);
+    const d150 = mesRecs.filter((r) => r.bateu150).length;
+    return {
+      nome, dias150: d150,
+      faixa: d150 >= ALVO_DIAS_150 ? 100 : (d150 >= MIN_DIAS_150 ? 70 : 0),
+      falta: Math.max(0, MIN_DIAS_150 - d150),
+    };
+  }).sort((a, b) => b.dias150 - a.dias150 || a.nome.localeCompare(b.nome));
+  const bimestralOk = bimestral.length > 0 && bimestral.every((b) => b.dias150 >= MIN_DIAS_150);
+
+  const todasSemanas = listWeeks(recs);
+  const iAtual = todasSemanas.findIndex((w) => w.key === semana.key);
+  const janelaSemanas = periodo === 'mes'
+    ? todasSemanas.filter((w, i) => i <= iAtual
+        && recs.some((r) => r.data >= w.inicio && r.data <= w.fim
+          && r.data.getFullYear() === refMes.getFullYear() && r.data.getMonth() === refMes.getMonth()))
+    : todasSemanas.slice(Math.max(0, iAtual - 1), iAtual + 1);
+  const iniJanela = janelaSemanas.length ? janelaSemanas[0].inicio : ini;
+  const nomesJanela = [...new Set(recs.filter((r) => r.data >= iniJanela && r.data <= fim).map((r) => r.tecnico))].sort();
+  const janela = janelaSemanas.map((w) => {
+    const bloco = recs.filter((r) => r.data >= w.inicio && r.data <= w.fim);
+    const mapa = {};
+    for (const nome of nomesJanela) mapa[nome] = somaBloco(bloco.filter((r) => r.tecnico === nome));
+    return { key: w.key, rotulo: fmtBR(w.inicio) + '–' + fmtBR(w.fim), atual: w.key === semana.key, mapa, total: somaBloco(bloco) };
+  });
+
+  const semAnterior = iAtual > 0 ? todasSemanas[iAtual - 1] : null;
+  const recsAnterior = semAnterior ? recs.filter((r) => r.data >= semAnterior.inicio && r.data <= semAnterior.fim) : [];
+  const nomesComp = [...new Set([...naSemana, ...recsAnterior].map((r) => r.tecnico))].sort();
+  const comparativo = nomesComp.map((nome) => ({
+    nome,
+    ant: somaBloco(recsAnterior.filter((r) => r.tecnico === nome)),
+    atu: somaBloco(naSemana.filter((r) => r.tecnico === nome)),
+  }));
+
+  return {
+    semDomingos: !!semDomingos,
+    periodo: periodo === 'mes' ? 'mes' : 'duas',
+    janela, nomesJanela, comparativo,
+    rotuloAnterior: semAnterior ? fmtBR(semAnterior.inicio) + ' a ' + fmtBR(semAnterior.fim) : null,
+    semana, ini, fim,
+    totalSemana: somaBloco(naSemana),
+    totalMes: somaBloco(noMes),
+    porTecnico, rankingGeral,
+    rankAtivacoes: rank('ativacoes'), rankSuportes: rank('suportes'), rankRetiradas: rank('retiradas'),
+    dificuldades, diasComDificuldade,
+    evolucao, bimestral, bimestralOk,
+    mesRotulo: MESES[refMes.getMonth()] + ' de ' + refMes.getFullYear(),
+    diasDecorridos, diasRestantes,
+    ultimoDiaMes,
+  };
+}
+
+/* ------------------------- Montagem dos slides -------------------------- */
+
+const pct = (v) => (v * 100).toFixed(0) + '%';
+const pct1 = (v) => (v * 100).toFixed(1).replace('.', ',') + '%';
+const NOTA_SUPORTE = 'Suporte ao cliente inclui ponto de rede, mudança de cômodo, troca de fibra, reparo e demais atendimentos pós-instalação.';
+
+function montarSlides(a) {
+  const S = [];
+  const periodo = fmtBRfull(a.ini) + ' a ' + fmtBRfull(a.fim);
+  const varRel = (ant, atu) => {
+    if (ant === 0 && atu === 0) return '—';
+    if (ant === 0) return 'novo';
+    const d = ((atu - ant) / ant) * 100;
+    return (d > 0 ? '+' : '') + d.toFixed(0) + '%';
+  };
+  const varPP = (ant, atu) => {
+    const d = (atu - ant) * 100;
+    return (d > 0 ? '+' : '') + d.toFixed(0) + ' p.p.';
+  };
+  const fracao = (t) => t.dias ? t.diasMeta + '/' + t.dias : '—';
+
+  S.push({
+    kind: 'capa',
+    eyebrow: 'Resultado semanal da equipe',
+    title: 'Semana de ' + fmtBR(a.ini) + ' a ' + fmtBR(a.fim),
+    blocks: [{ type: 'note', text: periodo + '  ·  ' + a.porTecnico.length + ' técnicos'
+      + (a.semDomingos ? '  ·  domingos desconsiderados' : '') }],
+  });
+
+  S.push({
+    kind: 'resumo',
+    eyebrow: 'Panorama',
+    title: 'A semana em números',
+    blocks: [
+      { type: 'stats', items: [
+        { label: 'Serviços de ativação', value: a.totalSemana.ativacoes, hint: 'instalação + transferência' },
+        { label: 'Suporte ao cliente', value: a.totalSemana.suportes, hint: 'todos os atendimentos' },
+        { label: 'Retiradas', value: a.totalSemana.retiradas, hint: 'concluídas, parciais e extravios' },
+        { label: 'Serviços no total', value: a.totalSemana.servicos, hint: 'soma das três frentes' },
+      ]},
+      { type: 'stats', items: [
+        { label: '% dos dias na meta', value: pct(a.totalSemana.aproveitamento), hint: 'dias com meta batida ÷ dias trabalhados' },
+        { label: 'Dias acima da meta', value: a.totalSemana.diasElegiveis, hint: 'elegíveis para compensar' },
+        { label: 'Média de horas/dia', value: fmtHours(a.totalSemana.mediaHoras), hint: 'média da equipe' },
+        { label: 'Dias com dificuldade', value: a.diasComDificuldade, hint: 'registros na semana' },
+      ]},
+      { type: 'note', text: a.semDomingos
+        ? 'Domingos não entram em nenhum número desta apresentação: nem em serviços, nem em dias, nem em horas.'
+        : 'Domingos estão incluídos em todos os números desta apresentação.' },
+    ],
+  });
+
+  S.push({
+    kind: 'ativacoes',
+    eyebrow: 'Serviços de ativação',
+    title: 'Instalações e transferências',
+    blocks: [
+      { type: 'bars', items: a.rankAtivacoes.map((t) => ({ label: t.nome, value: t.semana.ativacoes })) },
+      { type: 'table', head: ['Técnico', 'Instalações', 'Transferências', 'Total'],
+        align: ['left', 'right', 'right', 'right'],
+        rows: a.rankAtivacoes.map((t) => [t.nome, t.semana.instalacoes, t.semana.transferencias, t.semana.ativacoes]),
+        total: ['Equipe', a.totalSemana.instalacoes, a.totalSemana.transferencias, a.totalSemana.ativacoes] },
+    ],
+  });
+
+  S.push({
+    kind: 'suportes',
+    eyebrow: 'Serviços de suporte ao cliente',
+    title: 'Atendimentos de suporte',
+    blocks: [
+      { type: 'bars', items: a.rankSuportes.map((t) => ({ label: t.nome, value: t.semana.suportes })) },
+      { type: 'note', text: NOTA_SUPORTE },
+    ],
+  });
+
+  S.push({
+    kind: 'retiradas',
+    eyebrow: 'Retiradas',
+    title: 'Concluídas, parciais e extravios',
+    blocks: [
+      { type: 'table', head: ['Técnico', 'Concluídas', 'Parciais', 'Extravios', 'Total'],
+        align: ['left', 'right', 'right', 'right', 'right'],
+        rows: a.rankRetiradas.map((t) => [t.nome, t.semana.retConcluidas, t.semana.retParciais, t.semana.extravios, t.semana.retiradas]),
+        total: ['Equipe', a.totalSemana.retConcluidas, a.totalSemana.retParciais, a.totalSemana.extravios, a.totalSemana.retiradas] },
+    ],
+  });
+
+  S.push({
+    kind: 'ranking',
+    eyebrow: 'Ranking da semana',
+    title: 'Classificação geral',
+    blocks: [
+      { type: 'podio', items: a.rankingGeral.map((t, i) => ({
+        pos: i + 1, nome: t.nome, valor: pct(t.semana.aproveitamento),
+        detalhe: fracao(t.semana) + ' dias na meta · ' + t.semana.servicos + ' serviços · ' + t.frente })) },
+      { type: 'note', text: 'Critério: percentual dos dias trabalhados em que a meta do dia foi batida. Empate resolvido por número de dias na meta e depois por serviços executados.' },
+    ],
+  });
+
+  for (const t of a.porTecnico) {
+    S.push({
+      kind: 'tecnico',
+      eyebrow: 'Relatório individual · ' + t.frente,
+      title: t.nome,
+      blocks: [
+        { type: 'stats', items: [
+          { label: 'Ativações', value: t.semana.ativacoes, hint: 'na semana' },
+          { label: 'Suportes', value: t.semana.suportes, hint: 'na semana' },
+          { label: 'Retiradas', value: t.semana.retiradas, hint: 'na semana' },
+          { label: '% dos dias na meta', value: pct(t.semana.aproveitamento), hint: fracao(t.semana) + ' dias' },
+        ]},
+        { type: 'table', head: ['Indicador', 'Semana', 'Mês'],
+          align: ['left', 'right', 'right'],
+          rows: [
+            ['Dias trabalhados', t.semana.dias, t.mes.dias],
+            ['Dias com meta batida', t.semana.diasMeta, t.mes.diasMeta],
+            ['% dos dias na meta', pct(t.semana.aproveitamento), pct(t.mes.aproveitamento)],
+            ['Dias acima da meta', t.semana.diasElegiveis, t.mes.diasElegiveis],
+            ['Dias com 150%', t.semana.dias150, t.mes.dias150],
+            ['Média de horas/dia', fmtHours(t.semana.mediaHoras), fmtHours(t.mes.mediaHoras)],
+          ]},
+        { type: 'note', text: t.faltaMeta === 0
+          ? 'Meta mensal de ' + MIN_DIAS_META + ' dias já garantida.'
+          : 'Faltam ' + t.faltaMeta + ' dias na meta para fechar o mínimo de ' + MIN_DIAS_META + ' dias — com ' + t.diasPrevistos + ' dias de trabalho previstos até o fim do mês.' },
+      ],
+    });
+  }
+
+  const garantiram = a.porTecnico.filter((t) => t.faltaMeta === 0).length;
+  const emRisco = a.porTecnico.filter((t) => t.viavel === 'apertado').length;
+  S.push({
+    kind: 'corrida',
+    eyebrow: 'Meta mensal · ' + a.mesRotulo,
+    title: 'Onde cada um está na corrida do mês',
+    blocks: [
+      { type: 'stats', items: [
+        { label: 'Dias corridos restantes', value: a.diasRestantes, hint: 'até ' + fmtBR(a.ultimoDiaMes) },
+        { label: 'Mínimo exigido', value: MIN_DIAS_META + ' dias', hint: 'dias com meta batida' },
+        { label: 'Já garantiram', value: garantiram + '/' + a.porTecnico.length, hint: 'fecharam o mínimo' },
+        { label: 'Precisam de todos os dias', value: emRisco, hint: 'sem folga para errar' },
+      ]},
+      { type: 'table', head: ['Técnico', 'Dias na meta', 'Faltam', 'Dias previstos', 'Situação'],
+        align: ['left', 'right', 'right', 'right', 'left'],
+        rows: a.porTecnico.map((t) => [
+          t.nome,
+          fracao(t.mes),
+          t.faltaMeta === 0 ? '—' : t.faltaMeta,
+          t.diasPrevistos,
+          t.viavel === 'ok' ? 'Meta garantida' : (t.viavel === 'possivel' ? 'Dá para virar' : 'Precisa de todos os dias'),
+        ]) },
+      { type: 'note', text: 'Dias previstos = ritmo de trabalho do mês aplicado aos ' + a.diasRestantes + ' dias que faltam. É estimativa, não escala.' },
+    ],
+  });
+
+  S.push({
+    kind: 'acima',
+    eyebrow: 'Desempenho acima da meta',
+    title: 'Dias que ultrapassaram a meta',
+    blocks: [
+      { type: 'bars', items: a.porTecnico.map((t) => ({ label: t.nome, value: t.mes.diasElegiveis, sub: t.semana.diasElegiveis + ' nesta semana' }))
+        .sort((x, y) => y.value - x.value) },
+      { type: 'note', text: 'Contagem pela coluna "Elegível p/ compensar": dia preenchido significa produção acima da meta. Valores do mês, com o recorte da semana ao lado.' },
+    ],
+  });
+
+  S.push({
+    kind: 'horas',
+    eyebrow: 'Jornada',
+    title: 'Média de horas trabalhadas',
+    blocks: [
+      { type: 'table', head: ['Técnico', 'Média na semana', 'Média no mês', 'Dias com registro'],
+        align: ['left', 'right', 'right', 'right'],
+        rows: [...a.porTecnico].sort((x, y) => (y.semana.mediaHoras || 0) - (x.semana.mediaHoras || 0))
+          .map((t) => [t.nome, fmtHours(t.semana.mediaHoras), fmtHours(t.mes.mediaHoras), t.semana.horasN + '/' + t.semana.dias]),
+        total: ['Equipe', fmtHours(a.totalSemana.mediaHoras), fmtHours(a.totalMes.mediaHoras), a.totalSemana.horasN + '/' + a.totalSemana.dias] },
+    ],
+  });
+
+  S.push({
+    kind: 'dificuldades',
+    eyebrow: 'O que travou a semana',
+    title: 'Maiores dificuldades',
+    blocks: a.dificuldades.length ? [
+      { type: 'bars', items: a.dificuldades.slice(0, 8).map((d) => ({ label: d.nome, value: d.ocorrencias, sub: d.tecnicos.size + (d.tecnicos.size > 1 ? ' técnicos' : ' técnico') })) },
+      { type: 'note', text: 'Contagem de registros preenchidos na coluna Dificuldades nesta semana.' },
+    ] : [{ type: 'note', text: 'Nenhuma dificuldade registrada nesta semana.' }],
+  });
+
+  S.push({
+    kind: 'bimestral',
+    eyebrow: 'Objetivo bimestral',
+    title: 'Dias com 150% da meta',
+    blocks: [
+      { type: 'stats', items: [
+        { label: 'Status coletivo', value: a.bimestralOk ? 'Liberado' : 'Bloqueado', hint: 'todos precisam de ' + MIN_DIAS_150 + ' dias' },
+        { label: 'Mínimo por técnico', value: MIN_DIAS_150 + ' dias', hint: 'faixa de 70%' },
+        { label: 'Faixa cheia', value: ALVO_DIAS_150 + ' dias', hint: 'faixa de 100%' },
+        { label: 'Dias com 150% no mês', value: a.totalMes.dias150, hint: 'toda a equipe' },
+      ]},
+      { type: 'table', head: ['Técnico', 'Dias c/ 150%', 'Faltam p/ mínimo', 'Faixa'],
+        align: ['left', 'right', 'right', 'right'],
+        rows: a.bimestral.map((b) => [b.nome, b.dias150, b.falta === 0 ? '—' : b.falta, b.faixa + '%']) },
+      { type: 'note', text: 'Considera apenas a contagem de dias com 150% da meta. As demais condições do bônus ficam fora desta apresentação.' },
+    ],
+  });
+
+  /* ------------------------- evolução da equipe ------------------------- */
+
+  const semanas = a.janela.map((w) => ({ rotulo: w.rotulo, atual: w.atual }));
+  const doMes = a.periodo === 'mes';
+  const escopo = doMes ? 'Mês inteiro · ' + a.mesRotulo : 'Semana anterior × esta semana';
+  const varRelTxt = (v) => {
+    if (v.length < 2) return '—';
+    return varRel(v[v.length - 2], v[v.length - 1]);
+  };
+
+  S.push({
+    kind: 'evolucao',
+    eyebrow: 'Evolução da equipe · ' + escopo,
+    title: 'Serviços executados',
+    blocks: [
+      { type: 'compbars', semanas, grupos: [
+        { nome: 'Serviços no total', valores: a.janela.map((w) => w.total.servicos) },
+        { nome: 'Ativação', valores: a.janela.map((w) => w.total.ativacoes) },
+        { nome: 'Suporte ao cliente', valores: a.janela.map((w) => w.total.suportes) },
+        { nome: 'Retiradas', valores: a.janela.map((w) => w.total.retiradas) },
+      ]},
+      { type: 'table', head: ['Categoria'].concat(semanas.map((w) => w.rotulo)).concat(['Variação']),
+        align: ['left'].concat(semanas.map(() => 'right')).concat(['right']),
+        rows: [
+          ['Serviços no total', ...a.janela.map((w) => w.total.servicos), varRelTxt(a.janela.map((w) => w.total.servicos))],
+          ['Ativação', ...a.janela.map((w) => w.total.ativacoes), varRelTxt(a.janela.map((w) => w.total.ativacoes))],
+          ['Suporte ao cliente', ...a.janela.map((w) => w.total.suportes), varRelTxt(a.janela.map((w) => w.total.suportes))],
+          ['Retiradas', ...a.janela.map((w) => w.total.retiradas), varRelTxt(a.janela.map((w) => w.total.retiradas))],
+        ] },
+      { type: 'note', text: 'Quantidade de serviços entregues pela equipe. A variação compara a última semana com a anterior.' },
+    ],
+  });
+
+  const legenda = a.nomesJanela;
+  const compPorTecnico = (campo, taxa) => legenda.map((nome) => ({
+    nome,
+    valores: a.janela.map((w) => {
+      const t = w.mapa[nome];
+      if (!t) return 0;
+      if (taxa) return t.dias ? Math.round((t.diasMeta / t.dias) * 100) : 0;
+      return t[campo];
+    }),
+    subs: taxa ? a.janela.map((w) => {
+      const t = w.mapa[nome];
+      return t && t.dias ? t.diasMeta + ' de ' + t.dias : 'sem lançamento';
+    }) : null,
+  }));
+
+  const slideTecnico = (titulo, olho, campo, taxa, nota) => {
+    const grupos = compPorTecnico(campo, taxa).map((g) => {
+      const n = g.valores.length;
+      const ant = g.valores[n - 2], atu = g.valores[n - 1];
+      let variacao = '—', sinal = 0;
+      if (n >= 2) {
+        variacao = taxa ? varPP(ant / 100, atu / 100) : varRel(ant, atu);
+        sinal = atu > ant ? 1 : (atu < ant ? -1 : 0);
+      }
+      return Object.assign({}, g, { variacao, sinal });
+    });
+    S.push({
+      kind: 'evo-' + campo,
+      eyebrow: olho + ' · ' + escopo,
+      title: titulo,
+      blocks: [
+        { type: 'compbars', semanas, grupos, sufixo: taxa ? '%' : '' },
+        { type: 'note', text: nota },
+      ],
+    });
+  };
+
+  slideTecnico('Serviços executados por técnico', 'Evolução individual', 'servicos', false,
+    'Soma de ativações, suportes e retiradas de cada técnico. As barras de cada pessoa ficam juntas para comparar a evolução dela.');
+  slideTecnico('Dias em que bateu a meta', 'Evolução individual', 'diasMeta', true,
+    'Percentual dos dias trabalhados em que a meta foi batida. A variação está em pontos percentuais: sair de 4 de 6 para 5 de 6 é +17 p.p.');
+  slideTecnico('Serviços de ativação', 'Evolução individual', 'ativacoes', false,
+    'Instalações e transferências somadas, por técnico.');
+  slideTecnico('Suporte ao cliente', 'Evolução individual', 'suportes', false,
+    NOTA_SUPORTE);
+
+  const top = a.rankingGeral[0];
+  S.push({
+    kind: 'fecho',
+    eyebrow: 'Fechamento',
+    title: 'Onde focar nesta semana',
+    blocks: [
+      { type: 'lista', items: [
+        top ? 'Destaque da semana: ' + top.nome + ' bateu a meta em ' + pct(top.semana.aproveitamento) + ' dos dias trabalhados.' : 'Sem lançamentos na semana.',
+        a.dificuldades[0] ? 'Dificuldade mais frequente: ' + a.dificuldades[0].nome + ' (' + a.dificuldades[0].ocorrencias + ' registros).' : 'Nenhuma dificuldade recorrente registrada.',
+        'Faltam ' + a.diasRestantes + ' dias corridos para fechar ' + a.mesRotulo + '.',
+        emRisco
+          ? 'Atenção na meta mensal: ' + a.porTecnico.filter((t) => t.viavel === 'apertado').map((t) => t.nome).join(', ') + '.'
+          : 'Todos os técnicos estão dentro do ritmo para a meta mensal.',
+      ]},
+    ],
+  });
+
+  return S;
+}
+
+/* ------------------------------ ZIP: escrita ---------------------------- */
+
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(u8) {
+  let c = 0xffffffff;
+  for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+  return (c ^ 0xffffffff) >>> 0;
+}
+
+function zipStore(entries) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xffff;
+
+  for (const [name, content] of entries) {
+    const data = typeof content === 'string' ? enc.encode(content) : content;
+    const nameBytes = enc.encode(name);
+    const crc = crc32(data);
+
+    const local = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true); lv.setUint16(6, 0, true); lv.setUint16(8, 0, true);
+    lv.setUint16(10, dosTime, true); lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true); lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true);
+    lv.setUint16(26, nameBytes.length, true); lv.setUint16(28, 0, true);
+    local.set(nameBytes, 30);
+
+    chunks.push(local, data);
+
+    const cd = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(cd.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0, true); cv.setUint16(10, 0, true);
+    cv.setUint16(12, dosTime, true); cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    cd.set(nameBytes, 46);
+    central.push(cd);
+
+    offset += local.length + data.length;
+  }
+
+  const cdSize = central.reduce((s, c) => s + c.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true); ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, offset, true);
+
+  const total = chunks.reduce((s, c) => s + c.length, 0) + cdSize + 22;
+  const out = new Uint8Array(total);
+  let p = 0;
+  for (const c of chunks) { out.set(c, p); p += c.length; }
+  for (const c of central) { out.set(c, p); p += c.length; }
+  out.set(eocd, p);
+  return out;
+}
+
+/* -------------------------------- PPTX ---------------------------------- */
+
+const EMU = 914400;
+const esc = (s) => String(s ?? '')
+  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+
+const TEMA = {
+  fundo: '10222C',
+  fundoCard: '1A303C',
+  linha: '2C4552',
+  texto: 'F3F6F5',
+  suave: '9DB3BE',
+  destaque: 'F0A500',
+};
+const CORES_FIBRA = ['1E6FD9', 'F07316', '22A14A', '8A5A2B', '6B7C86', 'D9DCDE', 'D8322C', '1C1C1C', 'F2C230', '8A4FBF', 'E86AA6', '35BFC4'];
+
+function txBox(x, y, w, h, runs, opts = {}) {
+  const { align = 'l', anchor = 't', wrap = true } = opts;
+  const paras = (Array.isArray(runs[0]) ? runs : [runs]).map((line) => {
+    const rs = line.map((r) => (
+      '<a:r><a:rPr lang="pt-BR" sz="' + r.sz + '" b="' + (r.b ? 1 : 0) + '" dirty="0">' +
+      '<a:solidFill><a:srgbClr val="' + (r.cor || TEMA.texto) + '"/></a:solidFill>' +
+      '<a:latin typeface="' + (r.face || 'Calibri') + '"/></a:rPr>' +
+      '<a:t>' + esc(r.t) + '</a:t></a:r>'
+    )).join('');
+    return '<a:p><a:pPr algn="' + align + '"/>' + rs + '</a:p>';
+  }).join('');
+  return '<p:sp><p:nvSpPr><p:cNvPr id="' + (txBox.id = (txBox.id || 100) + 1) + '" name="t"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="' + Math.round(x * EMU) + '" y="' + Math.round(y * EMU) + '"/>' +
+    '<a:ext cx="' + Math.round(w * EMU) + '" cy="' + Math.round(h * EMU) + '"/></a:xfrm>' +
+    '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>' +
+    '<p:txBody><a:bodyPr wrap="' + (wrap ? 'square' : 'none') + '" anchor="' + anchor + '"><a:normAutofit/></a:bodyPr><a:lstStyle/>' +
+    paras + '</p:txBody></p:sp>';
+}
+
+function rect(x, y, w, h, cor, opts = {}) {
+  const { radius = false, alpha = null } = opts;
+  const fill = alpha != null
+    ? '<a:solidFill><a:srgbClr val="' + cor + '"><a:alpha val="' + alpha + '"/></a:srgbClr></a:solidFill>'
+    : '<a:solidFill><a:srgbClr val="' + cor + '"/></a:solidFill>';
+  return '<p:sp><p:nvSpPr><p:cNvPr id="' + (txBox.id = (txBox.id || 100) + 1) + '" name="r"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>' +
+    '<p:spPr><a:xfrm><a:off x="' + Math.round(x * EMU) + '" y="' + Math.round(y * EMU) + '"/>' +
+    '<a:ext cx="' + Math.round(w * EMU) + '" cy="' + Math.round(h * EMU) + '"/></a:xfrm>' +
+    '<a:prstGeom prst="' + (radius ? 'roundRect' : 'rect') + '"><a:avLst/></a:prstGeom>' +
+    fill + '<a:ln><a:noFill/></a:ln></p:spPr>' +
+    '<p:txBody><a:bodyPr/><a:lstStyle/><a:p/></p:txBody></p:sp>';
+}
+
+function tabela(x, y, w, head, rows, align, colW, rowHIn) {
+  const totalW = colW.reduce((s, c) => s + c, 0);
+  const widths = colW.map((c) => Math.round((c / totalW) * w * EMU));
+  const rowH = Math.round((rowHIn || 0.32) * EMU);
+  const cell = (t, i, isHead, isTotal) => {
+    const a = align[i] === 'right' ? 'r' : 'l';
+    return '<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:pPr algn="' + a + '"/>' +
+      '<a:r><a:rPr lang="pt-BR" sz="' + (isHead ? 1100 : 1200) + '" b="' + (isHead || isTotal ? 1 : 0) + '">' +
+      '<a:solidFill><a:srgbClr val="' + (isHead ? TEMA.suave : TEMA.texto) + '"/></a:solidFill>' +
+      '<a:latin typeface="Calibri"/></a:rPr><a:t>' + esc(t) + '</a:t></a:r></a:p></a:txBody>' +
+      '<a:tcPr marL="68580" marR="68580" marT="27432" marB="27432" anchor="ctr">' +
+      '<a:solidFill><a:srgbClr val="' + (isHead ? TEMA.fundo : (isTotal ? TEMA.linha : TEMA.fundoCard)) + '"/></a:solidFill>' +
+      '<a:lnB w="6350"><a:solidFill><a:srgbClr val="' + TEMA.linha + '"/></a:solidFill></a:lnB></a:tcPr></a:tc>';
+  };
+  let xml = '<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="' + (txBox.id = (txBox.id || 100) + 1) + '" name="tbl"/>' +
+    '<p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>' +
+    '<p:xfrm><a:off x="' + Math.round(x * EMU) + '" y="' + Math.round(y * EMU) + '"/>' +
+    '<a:ext cx="' + Math.round(w * EMU) + '" cy="' + (rowH * (rows.length + 1)) + '"/></p:xfrm>' +
+    '<a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl>' +
+    '<a:tblPr firstRow="1" bandRow="0"/><a:tblGrid>' +
+    widths.map((cx) => '<a:gridCol w="' + cx + '"/>').join('') + '</a:tblGrid>';
+  xml += '<a:tr h="' + rowH + '">' + head.map((h, i) => cell(h, i, true, false)).join('') + '</a:tr>';
+  for (const r of rows) {
+    const isTotal = String(r[0]).toLowerCase() === 'equipe';
+    xml += '<a:tr h="' + rowH + '">' + r.map((c, i) => cell(c, i, false, isTotal)).join('') + '</a:tr>';
+  }
+  xml += '</a:tbl></a:graphicData></a:graphic></p:graphicFrame>';
+  return xml;
+}
+
+function slideXml(shapes) {
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+    '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/>' +
+    '<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
+    shapes.join('') +
+    '</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>';
+}
+
+const W = 13.333, H = 7.5;
+
+function desenharSlide(s, indice, total) {
+  const sh = [];
+  sh.push(rect(0, 0, W, H, TEMA.fundo));
+  // lombada de fibra
+  const seg = H / Math.max(total, 1);
+  for (let i = 0; i < total; i++) {
+    const cor = CORES_FIBRA[i % CORES_FIBRA.length];
+    sh.push(rect(0, i * seg, i === indice ? 0.16 : 0.07, seg - 0.02, cor, { alpha: i === indice ? 100000 : 32000 }));
+  }
+  const L = 0.85, CW = W - L - 0.7;
+
+  if (s.kind === 'capa') {
+    sh.push(txBox(L, 2.4, CW, 0.5, [{ t: s.eyebrow.toUpperCase(), sz: 1400, b: true, cor: TEMA.destaque }]));
+    sh.push(txBox(L, 2.9, CW, 1.4, [{ t: s.title, sz: 4400, b: true }]));
+    const nota = s.blocks.find((b) => b.type === 'note');
+    if (nota) sh.push(txBox(L, 4.4, CW, 0.6, [{ t: nota.text, sz: 1600, cor: TEMA.suave }]));
+    return slideXml(sh);
+  }
+
+  sh.push(txBox(L, 0.45, CW, 0.35, [{ t: s.eyebrow.toUpperCase(), sz: 1200, b: true, cor: TEMA.destaque }]));
+  sh.push(txBox(L, 0.8, CW, 0.7, [{ t: s.title, sz: 2800, b: true }]));
+  sh.push(rect(L, 1.6, CW, 0.02, TEMA.linha));
+  sh.push(txBox(W - 1.3, H - 0.55, 0.9, 0.3, [{ t: indice + 1 + '/' + total, sz: 1000, cor: TEMA.suave }], { align: 'r' }));
+
+  // distribui a altura livre entre os blocos que crescem com o nº de linhas
+  const yTop = 1.85, yBottom = H - 0.5;
+  let fixo = 0, linhasFlex = 0;
+  for (const b of s.blocks) {
+    if (b.type === 'stats') fixo += 1.4;
+    else if (b.type === 'grupos') fixo += 2.4;
+    else if (b.type === 'compbars') fixo += 0.4;
+    else if (b.type === 'note') fixo += 0.75;
+    else if (b.type === 'lista') fixo += b.items.length * 0.62 + 0.1;
+    else if (b.type === 'bars') linhasFlex += Math.min(b.items.length, 12);
+    else if (b.type === 'podio') linhasFlex += Math.min(b.items.length, 12);
+    else if (b.type === 'table') linhasFlex += b.rows.length + (b.total ? 2 : 1);
+  }
+  const livre = Math.max(1.2, yBottom - yTop - fixo - 0.15 * s.blocks.length);
+  const alturaLinha = linhasFlex ? Math.min(0.46, livre / linhasFlex) : 0.3;
+
+  let y = yTop;
+  for (const b of s.blocks) {
+    if (b.type === 'stats') {
+      const n = b.items.length, gap = 0.2;
+      const cw = (CW - gap * (n - 1)) / n;
+      b.items.forEach((it, i) => {
+        const x = L + i * (cw + gap);
+        sh.push(rect(x, y, cw, 1.15, TEMA.fundoCard, { radius: true }));
+        sh.push(rect(x, y, cw, 0.06, CORES_FIBRA[i % CORES_FIBRA.length]));
+        sh.push(txBox(x + 0.18, y + 0.16, cw - 0.36, 0.5, [{ t: String(it.value), sz: 2400, b: true }]));
+        sh.push(txBox(x + 0.18, y + 0.62, cw - 0.36, 0.28, [{ t: it.label, sz: 1050, b: true, cor: TEMA.texto }]));
+        if (it.hint) sh.push(txBox(x + 0.18, y + 0.86, cw - 0.36, 0.24, [{ t: it.hint, sz: 900, cor: TEMA.suave }]));
+      });
+      y += 1.4;
+    } else if (b.type === 'bars') {
+      const max = Math.max(1, ...b.items.map((i) => i.value));
+      const rows = b.items.slice(0, 12);
+      const hRow = alturaLinha;
+      rows.forEach((it, i) => {
+        const yy = y + i * hRow;
+        sh.push(txBox(L, yy, 2.5, hRow - 0.06, [{ t: it.label, sz: 1100, b: true }], { anchor: 'ctr' }));
+        const barX = L + 2.6, barW = CW - 2.6 - 2.5;
+        sh.push(rect(barX, yy + hRow * 0.22, barW, hRow * 0.44, TEMA.fundoCard));
+        sh.push(rect(barX, yy + hRow * 0.22, Math.max(0.03, barW * (it.value / max)), hRow * 0.44,
+          it.destaque ? TEMA.destaque : CORES_FIBRA[i % CORES_FIBRA.length]));
+        sh.push(txBox(barX + barW + 0.14, yy, 2.3, hRow - 0.06,
+          [{ t: it.value + (it.sufixo || '') + (it.sub ? '  ·  ' + it.sub : ''), sz: 1050, b: true }], { anchor: 'ctr', wrap: false }));
+      });
+      y += rows.length * hRow + 0.15;
+    } else if (b.type === 'podio') {
+      const rows = b.items.slice(0, 12);
+      const hRow = alturaLinha;
+      rows.forEach((it, i) => {
+        const yy = y + i * hRow;
+        sh.push(rect(L, yy, CW, hRow - 0.06, i < 3 ? TEMA.fundoCard : TEMA.fundo));
+        sh.push(rect(L, yy, 0.09, hRow - 0.06, CORES_FIBRA[i % CORES_FIBRA.length]));
+        sh.push(txBox(L + 0.2, yy, 0.6, hRow - 0.06, [{ t: String(it.pos), sz: 1600, b: true, cor: TEMA.destaque }], { anchor: 'ctr' }));
+        sh.push(txBox(L + 0.85, yy, 4.2, hRow - 0.06, [{ t: it.nome, sz: 1400, b: true }], { anchor: 'ctr' }));
+        sh.push(txBox(L + 5.1, yy, 5.0, hRow - 0.06, [{ t: it.detalhe, sz: 1000, cor: TEMA.suave }], { anchor: 'ctr' }));
+        sh.push(txBox(L + CW - 1.6, yy, 1.5, hRow - 0.06, [{ t: it.valor, sz: 1500, b: true }], { align: 'r', anchor: 'ctr' }));
+      });
+      y += rows.length * hRow + 0.15;
+    } else if (b.type === 'table') {
+      const rows = b.rows.map((r) => r.map(String));
+      if (b.total) rows.push(b.total.map(String));
+      const al = b.align || b.head.map(() => 'left');
+      const colW = b.head.map((h, i) => (i === 0 ? 3 : (al[i] === 'right' ? 1.3 : 2.4)));
+      const rh = Math.max(0.24, Math.min(0.34, alturaLinha));
+      sh.push(tabela(L, y, CW, b.head, rows, al, colW, rh));
+      y += rh * (rows.length + 1) + 0.18;
+    } else if (b.type === 'lista') {
+      b.items.forEach((t, i) => {
+        sh.push(rect(L, y + i * 0.62 + 0.14, 0.09, 0.28, CORES_FIBRA[i % CORES_FIBRA.length]));
+        sh.push(txBox(L + 0.3, y + i * 0.62, CW - 0.3, 0.55, [{ t, sz: 1500 }]));
+      });
+      y += b.items.length * 0.62 + 0.1;
+    } else if (b.type === 'grupos') {
+      const nS = b.legenda.length, nG = b.grupos.length;
+      const sufixo = b.sufixo || '';
+      const max = Math.max(1, ...b.grupos.flatMap((g) => g.valores.map((v) => v.valor)));
+      // legenda
+      const porLinha = Math.min(nS, 6);
+      const larguraLeg = CW / porLinha;
+      b.legenda.forEach((nome, i) => {
+        const lx = L + (i % porLinha) * larguraLeg;
+        const ly = y + Math.floor(i / porLinha) * 0.26;
+        sh.push(rect(lx, ly + 0.07, 0.14, 0.14, CORES_FIBRA[i % CORES_FIBRA.length]));
+        sh.push(txBox(lx + 0.22, ly, larguraLeg - 0.3, 0.26, [{ t: nome, sz: 950, cor: TEMA.suave }], { anchor: 'ctr' }));
+      });
+      const topo = y + 0.26 * Math.ceil(nS / porLinha) + 0.12;
+      let precisa = 0;
+      for (const r of s.blocks.slice(s.blocks.indexOf(b) + 1)) {
+        if (r.type === 'note') precisa += 0.75;
+        else if (r.type === 'stats') precisa += 1.4;
+        else if (r.type === 'lista') precisa += r.items.length * 0.62 + 0.1;
+        else if (r.type === 'table') precisa += Math.max(0.24, Math.min(0.34, alturaLinha)) * (r.rows.length + 1 + (r.total ? 1 : 0)) + 0.18;
+      }
+      const alturaG = Math.max(1.3, Math.min(3.7, yBottom - topo - 0.45 - precisa));
+      const base = topo + alturaG;
+      const vaoG = 0.22;
+      const largG = (CW - vaoG * (nG - 1)) / nG;
+      const vaoB = 0.05;
+      const largB = Math.max(0.08, Math.min(0.5, (largG - vaoB * (nS - 1)) / nS));
+      const mostrarValor = nG * nS <= 24;
+      sh.push(rect(L, base, CW, 0.012, TEMA.linha));
+      b.grupos.forEach((g, gi) => {
+        const x0 = L + gi * (largG + vaoG) + Math.max(0, (largG - (largB * nS + vaoB * (nS - 1))) / 2);
+        g.valores.forEach((v, si) => {
+          const alt = Math.max(0.02, (v.valor / max) * alturaG);
+          const bx = x0 + si * (largB + vaoB);
+          sh.push(rect(bx, base - alt, largB, alt, CORES_FIBRA[si % CORES_FIBRA.length]));
+          if (mostrarValor && v.valor) {
+            sh.push(txBox(bx - 0.12, base - alt - 0.24, largB + 0.24, 0.22,
+              [{ t: v.valor + sufixo, sz: 850, b: true }], { align: 'ctr', wrap: false }));
+          }
+        });
+        sh.push(txBox(L + gi * (largG + vaoG), base + 0.06, largG, 0.28,
+          [{ t: g.rotulo, sz: 950, b: !!g.atual, cor: g.atual ? TEMA.destaque : TEMA.suave }], { align: 'ctr' }));
+      });
+      y = base + 0.42;
+    } else if (b.type === 'compbars') {
+      const nS = b.semanas.length;
+      const sufixo = b.sufixo || '';
+      const max = Math.max(1, ...b.grupos.flatMap((g) => g.valores));
+      const corSem = (i) => (b.semanas[i].atual ? TEMA.destaque : CORES_FIBRA[(i + 4) % CORES_FIBRA.length]);
+      // legenda das semanas
+      b.semanas.forEach((w, i) => {
+        const lx = L + i * 2.6;
+        sh.push(rect(lx, y + 0.06, 0.14, 0.14, corSem(i)));
+        sh.push(txBox(lx + 0.22, y - 0.01, 2.3, 0.26,
+          [{ t: w.rotulo + (w.atual ? ' (esta semana)' : ''), sz: 950, b: !!w.atual, cor: w.atual ? TEMA.texto : TEMA.suave }], { anchor: 'ctr' }));
+      });
+      let precisa = 0;
+      for (const r of s.blocks.slice(s.blocks.indexOf(b) + 1)) {
+        if (r.type === 'note') precisa += 0.75;
+        else if (r.type === 'stats') precisa += 1.4;
+        else if (r.type === 'table') precisa += Math.max(0.22, Math.min(0.3, alturaLinha)) * (r.rows.length + 1 + (r.total ? 1 : 0)) + 0.18;
+      }
+      const topo = y + 0.34;
+      const disponivel = Math.max(1.2, yBottom - topo - precisa - 0.1);
+      const vaoGrupo = 0.12;
+      const alturaGrupo = (disponivel - vaoGrupo * (b.grupos.length - 1)) / b.grupos.length;
+      const hBarra = Math.max(0.09, (alturaGrupo - 0.03 * (nS - 1)) / nS);
+      const rotuloW = 2.3;
+      const barX = L + rotuloW + 0.1;
+      const barMaxW = CW - rotuloW - 0.1 - 1.7;
+      b.grupos.forEach((g, gi) => {
+        const gy = topo + gi * (alturaGrupo + vaoGrupo);
+        if (g.variacao) {
+          const corVar = g.sinal > 0 ? '22A14A' : (g.sinal < 0 ? 'D8322C' : TEMA.suave);
+          sh.push(txBox(L, gy, rotuloW, alturaGrupo, [
+            [{ t: g.nome, sz: hBarra > 0.16 ? 1050 : 900, b: true }],
+            [{ t: g.variacao, sz: hBarra > 0.16 ? 1000 : 850, b: true, cor: corVar }],
+          ], { anchor: 'ctr' }));
+        } else {
+          sh.push(txBox(L, gy, rotuloW, alturaGrupo, [{ t: g.nome, sz: hBarra > 0.16 ? 1100 : 950, b: true }], { anchor: 'ctr' }));
+        }
+        g.valores.forEach((v, si) => {
+          const by = gy + si * (hBarra + 0.03);
+          sh.push(rect(barX, by, barMaxW, hBarra, TEMA.fundoCard));
+          sh.push(rect(barX, by, Math.max(0.02, barMaxW * (v / max)), hBarra, corSem(si)));
+          if (hBarra >= 0.11) {
+            const txt = (g.subs ? g.subs[si] + '  ·  ' + v + sufixo : String(v) + sufixo);
+            sh.push(txBox(barX + barMaxW + 0.1, by - 0.02, 1.6, hBarra + 0.04,
+              [{ t: txt, sz: hBarra > 0.16 ? 950 : 850, b: !!b.semanas[si].atual }], { anchor: 'ctr', wrap: false }));
+          }
+        });
+      });
+      y = topo + disponivel + 0.12;
+    } else if (b.type === 'note') {
+      sh.push(txBox(L, Math.min(y, H - 1.0), CW, 0.7, [{ t: b.text, sz: 1000, cor: TEMA.suave }]));
+      y += 0.75;
+    }
+  }
+  return slideXml(sh);
+}
+
+function gerarPptx(slides, titulo) {
+  const xmls = slides.map((s, i) => desenharSlide(s, i, slides.length));
+  const n = xmls.length;
+  const ids = xmls.map((_, i) => 256 + i);
+
+  const theme = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="Tema"><a:themeElements>' +
+    '<a:clrScheme name="T"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>' +
+    '<a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>' +
+    '<a:dk2><a:srgbClr val="' + TEMA.fundo + '"/></a:dk2><a:lt2><a:srgbClr val="' + TEMA.texto + '"/></a:lt2>' +
+    '<a:accent1><a:srgbClr val="' + TEMA.destaque + '"/></a:accent1><a:accent2><a:srgbClr val="1E6FD9"/></a:accent2>' +
+    '<a:accent3><a:srgbClr val="22A14A"/></a:accent3><a:accent4><a:srgbClr val="F07316"/></a:accent4>' +
+    '<a:accent5><a:srgbClr val="8A4FBF"/></a:accent5><a:accent6><a:srgbClr val="D8322C"/></a:accent6>' +
+    '<a:hlink><a:srgbClr val="1E6FD9"/></a:hlink><a:folHlink><a:srgbClr val="8A4FBF"/></a:folHlink></a:clrScheme>' +
+    '<a:fontScheme name="F"><a:majorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:majorFont>' +
+    '<a:minorFont><a:latin typeface="Calibri"/><a:ea typeface=""/><a:cs typeface=""/></a:minorFont></a:fontScheme>' +
+    '<a:fmtScheme name="S"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>' +
+    '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>' +
+    '<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>' +
+    '<a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln>' +
+    '<a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>' +
+    '<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle>' +
+    '<a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>' +
+    '<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill>' +
+    '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>' +
+    '</a:fmtScheme></a:themeElements></a:theme>';
+
+  const emptyTree = '<p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>' +
+    '<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>' +
+    '</p:spTree></p:cSld>';
+
+  const master = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' + emptyTree +
+    '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" ' +
+    'accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>' +
+    '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst></p:sldMaster>';
+
+  const layout = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" preserve="1">' +
+    emptyTree + '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>';
+
+  const presentation = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ' +
+    'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
+    'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">' +
+    '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>' +
+    '<p:sldIdLst>' + xmls.map((_, i) => '<p:sldId id="' + ids[i] + '" r:id="rId' + (i + 2) + '"/>').join('') + '</p:sldIdLst>' +
+    '<p:sldSz cx="' + Math.round(W * EMU) + '" cy="' + Math.round(H * EMU) + '"/>' +
+    '<p:notesSz cx="' + Math.round(H * EMU) + '" cy="' + Math.round(W * EMU) + '"/></p:presentation>';
+
+  const presRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>' +
+    xmls.map((_, i) => '<Relationship Id="rId' + (i + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide' + (i + 1) + '.xml"/>').join('') +
+    '<Relationship Id="rId' + (n + 2) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="theme/theme1.xml"/>' +
+    '</Relationships>';
+
+  const contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+    '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+    '<Default Extension="xml" ContentType="application/xml"/>' +
+    '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>' +
+    '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>' +
+    '<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>' +
+    '<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>' +
+    xmls.map((_, i) => '<Override PartName="/ppt/slides/slide' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>').join('') +
+    '<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>' +
+    '<Override PartName="/docProps/app.xml" ContentType="application/vnd.openxmlformats-officedocument.extended-properties+xml"/>' +
+    '</Types>';
+
+  const rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+    '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>' +
+    '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>' +
+    '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml"/>' +
+    '</Relationships>';
+
+  const iso = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  const core = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" ' +
+    'xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" ' +
+    'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">' +
+    '<dc:title>' + esc(titulo) + '</dc:title><dc:creator>Painel semanal</dc:creator>' +
+    '<cp:lastModifiedBy>Painel semanal</cp:lastModifiedBy>' +
+    '<dcterms:created xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:created>' +
+    '<dcterms:modified xsi:type="dcterms:W3CDTF">' + iso + '</dcterms:modified></cp:coreProperties>';
+
+  const app = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+    '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" ' +
+    'xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">' +
+    '<Application>Painel semanal</Application><Slides>' + n + '</Slides></Properties>';
+
+  const entries = [
+    ['[Content_Types].xml', contentTypes],
+    ['_rels/.rels', rootRels],
+    ['docProps/core.xml', core],
+    ['docProps/app.xml', app],
+    ['ppt/presentation.xml', presentation],
+    ['ppt/_rels/presentation.xml.rels', presRels],
+    ['ppt/theme/theme1.xml', theme],
+    ['ppt/slideMasters/slideMaster1.xml', master],
+    ['ppt/slideMasters/_rels/slideMaster1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>' +
+      '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>' +
+      '</Relationships>'],
+    ['ppt/slideLayouts/slideLayout1.xml', layout],
+    ['ppt/slideLayouts/_rels/slideLayout1.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>' +
+      '</Relationships>'],
+  ];
+  xmls.forEach((x, i) => {
+    entries.push(['ppt/slides/slide' + (i + 1) + '.xml', x]);
+    entries.push(['ppt/slides/_rels/slide' + (i + 1) + '.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>' +
+      '</Relationships>']);
+  });
+
+  return zipStore(entries);
+}
+
+/* ============================ INTERFACE ============================== */
+
+const CORES = ['#1E6FD9','#F07316','#22A14A','#8A5A2B','#6B7C86','#D9DCDE','#D8322C','#4A4A4A','#F2C230','#8A4FBF','#E86AA6','#35BFC4'];
+const cor = (i) => CORES[i % CORES.length];
+const $ = (s) => document.querySelector(s);
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+
+let REGISTROS = [];
+let SEMANAS = [];
+let APURACAO = null;
+let SLIDES = [];
+let ATUAL = 0;
+
+/* fita da marca */
+(() => {
+  const f = $('#fita');
+  for (let i = 0; i < 8; i++) {
+    const el = document.createElement('i');
+    el.style.background = cor(i);
+    f.appendChild(el);
+  }
+})();
+
+/* ---------------------------- importação ---------------------------- */
+
+const solta = $('#solta');
+const inputArquivo = $('#arquivo');
+$('#btn-escolher').addEventListener('click', () => inputArquivo.click());
+inputArquivo.addEventListener('change', (e) => { if (e.target.files[0]) carregar(e.target.files[0]); });
+
+['dragenter', 'dragover'].forEach((ev) => solta.addEventListener(ev, (e) => {
+  e.preventDefault(); solta.classList.add('ativa');
+}));
+['dragleave', 'drop'].forEach((ev) => solta.addEventListener(ev, (e) => {
+  e.preventDefault(); solta.classList.remove('ativa');
+}));
+solta.addEventListener('drop', (e) => {
+  const f = e.dataTransfer.files[0];
+  if (f) carregar(f);
+});
+
+function mostrarErro(msg) {
+  const box = $('#erro');
+  box.className = 'erro';
+  box.hidden = false;
+  box.textContent = msg;
+}
+
+async function carregar(file) {
+  $('#erro').hidden = true;
+  if (!/\.xlsx$/i.test(file.name)) {
+    mostrarErro('O arquivo precisa ser .xlsx. Se estiver em .xls ou .csv, salve como .xlsx no Excel e tente de novo.');
+    return;
+  }
+  try {
+    const buf = await file.arrayBuffer();
+    const sheets = await readWorkbook(buf);
+    REGISTROS = buildRecords(sheets);
+    if (!REGISTROS.length) throw new Error('Não encontrei lançamentos com data e técnico preenchidos.');
+    SEMANAS = listWeeks(baseFiltrada());
+    montarSeletor();
+    $('#entrada').style.display = 'none';
+    $('#app').classList.add('on');
+    aplicarSemana();
+  } catch (err) {
+    mostrarErro('Não consegui ler a planilha: ' + (err && err.message ? err.message : err));
+  }
+}
+
+function montarSeletor() {
+  const sel = $('#semana');
+  sel.innerHTML = '';
+  // padrão: a semana anterior à de hoje, se existir; senão a última com dados
+  const hoje = new Date();
+  const alvo = ymd(startOfWeek(new Date(hoje.getTime() - 7 * DIA_MS)));
+  let escolhida = SEMANAS.length - 1;
+  SEMANAS.forEach((w, i) => {
+    const op = document.createElement('option');
+    op.value = String(i);
+    op.textContent = fmtBR(w.inicio) + ' a ' + fmtBR(w.fim) + (w.key === alvo ? '  (semana passada)' : '');
+    sel.appendChild(op);
+    if (w.key === alvo) escolhida = i;
+  });
+  sel.value = String(escolhida);
+  sel.onchange = aplicarSemana;
+}
+
+function periodoAtual() {
+  const b = document.getElementById('btn-periodo');
+  return b && b.dataset.modo === 'mes' ? 'mes' : 'duas';
+}
+
+function baseFiltrada() {
+  return incluiDomingo() ? REGISTROS : REGISTROS.filter((r) => r.data.getDay() !== 0);
+}
+function incluiDomingo() {
+  const el = document.getElementById('domingos');
+  return !!(el && el.checked);
+}
+
+function aplicarSemana() {
+  const i = Number($('#semana').value);
+  const base = baseFiltrada();
+  const alvo = SEMANAS[i];
+  APURACAO = apurar(base, alvo, !incluiDomingo(), periodoAtual());
+  SLIDES = montarSlides(APURACAO);
+  ATUAL = 0;
+  $('#contagem').textContent = APURACAO.totalSemana.dias + ' lançamentos · '
+    + APURACAO.porTecnico.length + ' técnicos · ' + SLIDES.length + ' slides';
+  montarTrilha();
+  desenhar();
+}
+
+/* ------------------------------ navegação ---------------------------- */
+
+function montarTrilha() {
+  const t = $('#trilha');
+  t.innerHTML = '';
+  SLIDES.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.style.background = cor(i);
+    b.title = s.title;
+    b.setAttribute('aria-label', 'Slide ' + (i + 1) + ': ' + s.title);
+    b.onclick = () => { ATUAL = i; desenhar(); };
+    t.appendChild(b);
+  });
+}
+
+function irPara(n) {
+  ATUAL = Math.max(0, Math.min(SLIDES.length - 1, n));
+  desenhar();
+}
+$('#domingos').addEventListener('change', () => {
+  const anterior = SEMANAS[Number($('#semana').value)];
+  SEMANAS = listWeeks(baseFiltrada());
+  montarSeletor();
+  if (anterior) {
+    const j = SEMANAS.findIndex((w) => w.key === anterior.key);
+    if (j >= 0) $('#semana').value = String(j);
+  }
+  aplicarSemana();
+});
+$('#btn-periodo').onclick = (e) => {
+  const b = e.currentTarget;
+  const mes = b.dataset.modo === 'mes';
+  b.dataset.modo = mes ? 'duas' : 'mes';
+  b.textContent = mes ? 'Comparar mês inteiro' : 'Comparar duas semanas';
+  b.classList.toggle('ligado', !mes);
+  const pos = ATUAL;
+  aplicarSemana();
+  irPara(pos);
+};
+$('#btn-ant').onclick = () => irPara(ATUAL - 1);
+$('#btn-prox').onclick = () => irPara(ATUAL + 1);
+$('#btn-trocar').onclick = () => {
+  $('#app').classList.remove('on');
+  $('#entrada').style.display = '';
+  inputArquivo.value = '';
+};
+
+document.addEventListener('keydown', (e) => {
+  if (!$('#app').classList.contains('on')) return;
+  if (e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); irPara(ATUAL + 1); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); irPara(ATUAL - 1); }
+  else if (e.key === 'Home') irPara(0);
+  else if (e.key === 'End') irPara(SLIDES.length - 1);
+  else if (e.key.toLowerCase() === 'f') telaCheia();
+});
+
+function telaCheia() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+$('#btn-cheia').onclick = telaCheia;
+document.addEventListener('fullscreenchange', () => {
+  document.body.classList.toggle('cheia', !!document.fullscreenElement);
+  $('#btn-cheia').textContent = document.fullscreenElement ? 'Sair da tela cheia' : 'Apresentar';
+  escalar();
+});
+
+function escalar() {
+  const wrap = $('#palco-wrap'), palco = $('#palco');
+  if (!wrap || !palco) return;
+  const pad = document.body.classList.contains('cheia') ? 0 : 44;
+  const k = Math.min((wrap.clientWidth - pad) / 1280, (wrap.clientHeight - pad) / 720);
+  palco.style.transform = 'scale(' + Math.max(0.2, k) + ')';
+}
+window.addEventListener('resize', escalar);
+
+/* -------------------------- desenho dos slides ----------------------- */
+
+function blocoHtml(b) {
+  if (b.type === 'stats') {
+    return '<div class="cartoes">' + b.items.map((it, i) =>
+      '<div class="cartao"><span class="fio" style="background:' + cor(i) + '"></span>' +
+      '<div class="valor">' + escHtml(it.value) + '</div>' +
+      '<div class="nome">' + escHtml(it.label) + '</div>' +
+      (it.hint ? '<div class="dica">' + escHtml(it.hint) + '</div>' : '') +
+      '</div>').join('') + '</div>';
+  }
+  if (b.type === 'bars') {
+    const max = Math.max(1, ...b.items.map((i) => i.value));
+    return '<div class="barras">' + b.items.map((it, i) =>
+      '<div class="barra-linha"><div class="quem">' + escHtml(it.label) + '</div>' +
+      '<div class="trilho"><span style="width:' + Math.max(2, (it.value / max) * 100) + '%;background:' +
+      (it.destaque ? 'var(--destaque)' : cor(i)) + '"></span></div>' +
+      '<div class="val">' + escHtml(it.value + (it.sufixo || '')) +
+      (it.sub ? '<small>' + escHtml(it.sub) + '</small>' : '') + '</div></div>').join('') + '</div>';
+  }
+  if (b.type === 'table') {
+    const align = b.align || b.head.map(() => 'left');
+    const th = b.head.map((h, i) => '<th class="' + (align[i] === 'right' ? 'num' : '') + '">' + escHtml(h) + '</th>').join('');
+    const linha = (r, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '>' +
+      r.map((c, i) => '<td class="' + (align[i] === 'right' ? 'num' : '') + '">' + escHtml(c) + '</td>').join('') + '</tr>';
+    return '<table><thead><tr>' + th + '</tr></thead><tbody>' +
+      b.rows.map((r) => linha(r)).join('') + (b.total ? linha(b.total, 'total') : '') + '</tbody></table>';
+  }
+  if (b.type === 'podio') {
+    return '<div class="podio">' + b.items.map((it, i) =>
+      '<div class="pos' + (i < 3 ? ' top' : '') + '"><span class="fio" style="background:' + cor(i) + '"></span>' +
+      '<span class="n">' + it.pos + '</span>' +
+      '<span class="quem">' + escHtml(it.nome) + '</span>' +
+      '<span class="det">' + escHtml(it.detalhe) + '</span>' +
+      '<span class="v">' + escHtml(it.valor) + '</span></div>').join('') + '</div>';
+  }
+  if (b.type === 'lista') {
+    return '<div class="lista"><ul>' + b.items.map((t, i) =>
+      '<li><span class="fio" style="background:' + cor(i) + '"></span><span>' + escHtml(t) + '</span></li>').join('') + '</ul></div>';
+  }
+  if (b.type === 'grupos') {
+    const max = Math.max(1, ...b.grupos.flatMap((g) => g.valores.map((v) => v.valor)));
+    const sufixo = b.sufixo || '';
+    const leg = '<div class="legenda">' + b.legenda.map((n, i) =>
+      '<span><i style="background:' + cor(i) + '"></i>' + escHtml(n) + '</span>').join('') + '</div>';
+    const grupos = '<div class="grupos">' + b.grupos.map((g) =>
+      '<div class="grupo"><div class="colunas">' + g.valores.map((v, si) => {
+        const h = (v.valor / max) * 100;
+        return '<div class="col" title="' + escHtml(v.nome + ': ' + v.valor + sufixo) + '">' +
+          (v.valor ? '<span class="v" style="bottom:calc(' + h + '% + 4px)">' + escHtml(v.valor + sufixo) + '</span>' : '') +
+          '<i style="height:' + Math.max(1, h) + '%;background:' + cor(si) + '"></i></div>';
+      }).join('') + '</div>' +
+      '<div class="rot' + (g.atual ? ' atual' : '') + '">' + escHtml(g.rotulo) + '</div></div>').join('') + '</div>';
+    return '<div class="grafico">' + leg + grupos + '</div>';
+  }
+  if (b.type === 'compbars') {
+    const max = Math.max(1, ...b.grupos.flatMap((g) => g.valores));
+    const sufixo = b.sufixo || '';
+    const corSem = (i) => (b.semanas[i].atual ? 'var(--destaque)' : cor(i + 4));
+    const leg = '<div class="legenda">' + b.semanas.map((w, i) =>
+      '<span><i style="background:' + corSem(i) + '"></i>' + escHtml(w.rotulo + (w.atual ? ' (esta semana)' : '')) + '</span>').join('') + '</div>';
+    const linhas = b.grupos.map((g) => {
+      const classe = g.sinal > 0 ? 'sobe' : (g.sinal < 0 ? 'desce' : 'igual');
+      const nome = '<div class="quem"><span>' + escHtml(g.nome) + '</span>' +
+        (g.variacao ? '<em class="' + classe + '">' + escHtml(g.variacao) + '</em>' : '') + '</div>';
+      const barras = g.valores.map((v, i) =>
+        '<div class="par">' +
+        '<div class="trilho"><span style="width:' + Math.max(1, (v / max) * 100) + '%;background:' + corSem(i) + '"></span></div>' +
+        '<div class="val' + (b.semanas[i].atual ? ' forte' : '') + '">' +
+        escHtml(g.subs ? g.subs[i] + '  ·  ' + v + sufixo : v + sufixo) + '</div></div>').join('');
+      return '<div class="comp-linha">' + nome + '<div class="pares">' + barras + '</div></div>';
+    }).join('');
+    return '<div class="comparativo">' + leg + '<div class="comp-corpo">' + linhas + '</div></div>';
+  }
+  if (b.type === 'note') {
+    return '<p class="nota">' + escHtml(b.text) + '</p>';
+  }
+  return '';
+}
+
+function desenhar() {
+  const s = SLIDES[ATUAL];
+  if (!s) return;
+  const fibra = '<div class="fibra">' + SLIDES.map((_, i) =>
+    '<i class="' + (i === ATUAL ? 'atual' : '') + '" style="background:' + cor(i) + '"></i>').join('') + '</div>';
+
+  let html;
+  if (s.kind === 'capa') {
+    const nota = s.blocks.find((b) => b.type === 'note');
+    html = '<div class="slide capa">' + fibra +
+      '<div class="olho">' + escHtml(s.eyebrow) + '</div>' +
+      '<h2>' + escHtml(s.title) + '</h2>' +
+      (nota ? '<div class="sub">' + escHtml(nota.text) + '</div>' : '') + '</div>';
+  } else {
+    html = '<div class="slide">' + fibra +
+      '<div class="olho">' + escHtml(s.eyebrow) + '</div>' +
+      '<h2>' + escHtml(s.title) + '</h2>' +
+      '<div class="regua"></div>' +
+      '<div class="corpo">' + s.blocks.map(blocoHtml).join('') + '</div>' +
+      '<div class="pagina">' + (ATUAL + 1) + '/' + SLIDES.length + '</div></div>';
+  }
+  $('#palco').innerHTML = html;
+  [...$('#trilha').children].forEach((b, i) => b.setAttribute('aria-current', i === ATUAL ? 'true' : 'false'));
+  escalar();
+}
+
+/* ------------------------------ exportação --------------------------- */
+
+$('#btn-pptx').onclick = () => {
+  if (!SLIDES.length) return;
+  const btn = $('#btn-pptx');
+  const antes = btn.textContent;
+  btn.textContent = 'Gerando…';
+  btn.disabled = true;
+  setTimeout(() => {
+    try {
+      const titulo = 'Resultado semanal ' + fmtBR(APURACAO.ini) + ' a ' + fmtBR(APURACAO.fim);
+      const bytes = gerarPptx(SLIDES, titulo);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'resultado-semanal-' + ymd(APURACAO.ini) + '.pptx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      btn.textContent = 'PowerPoint salvo';
+      setTimeout(() => { btn.textContent = antes; }, 2200);
+    } catch (err) {
+      btn.textContent = antes;
+      alert('Não consegui gerar o arquivo: ' + (err && err.message ? err.message : err));
+    } finally {
+      btn.disabled = false;
+    }
+  }, 30);
+};
+</script>
+
+</body>
+</html>
